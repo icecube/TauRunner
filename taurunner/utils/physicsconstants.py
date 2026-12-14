@@ -64,10 +64,10 @@ class PhysicsConstants():
         self.keV = 1.0e3                     # [eV/keV]
         self.Joule = 1/1.60225e-19           # [eV/J]
         # Mass
-        self.kg = 5.62e35                    # [eV/kg]
+        self.kg = 5.609588603e35             # [eV/kg]
         self.gr = 1e-3*self.kg               # [eV/g] 
         # Time
-        self.sec = 1.523e15                  # [eV^-1/s]
+        self.sec = 1.519267447e15            # [eV^-1/s]
         self.hour = 3600.0*self.sec          # [eV^-1/h]
         self.day = 24.0*self.hour            # [eV^-1/d]
         self.year = 365.0*self.day           # [eV^-1/yr]
