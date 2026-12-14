@@ -19,11 +19,11 @@ const eV = 1.0
 const Joule = 1 / 1.60225e-19
 
 # Mass conversions [eV per unit]
-const kg = 5.62e35
+const kg = 5.609588603e35
 const gr = 1e-3 * kg
 
 # Time conversions [eV^-1 per unit]
-const sec = 1.523e15
+const sec = 1.519267447e15
 const hour = 3600.0 * sec
 const day = 24.0 * hour
 const year = 365.0 * day
