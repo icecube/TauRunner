@@ -144,7 +144,9 @@ end
 """
     differential_cross_section(xs::CrossSections, energy, z, nutype, interaction; proton_fraction=0.5)
 
-Compute the differential cross-section dσ/dz at given energy and inelasticity.
+Compute the differential cross-section at given energy and lepton energy fraction z,
+per unit outgoing-lepton energy: the tabulated dσ/dz divided by `energy`, which is
+dσ/dE_out for E_out = z·E. Multiply by `energy` to get dσ/dz.
 
 # Arguments
 - `xs`: CrossSections object
@@ -155,7 +157,7 @@ Compute the differential cross-section dσ/dz at given energy and inelasticity.
 - `proton_fraction`: Fraction of target that is protons
 
 # Returns
-Differential cross-section dσ/dz in natural units
+Differential cross-section dσ/dE_out = (dσ/dz)/E in natural units
 """
 function differential_cross_section(
     xs::CrossSections{T},
@@ -176,8 +178,8 @@ function differential_cross_section(
     log_E = log(energy)
 
     if haskey(xs.differential_splines, key_p) && haskey(xs.differential_splines, key_n)
-        # Differential splines are 2D: f(log_E, z), stored as log(dsigma/dE)
-        # To get dσ/dz, divide by energy (matching Python implementation)
+        # Differential splines are 2D: f(log_E, z), stored as log(dσ/dz).
+        # Dividing by energy gives dσ/dE_out (matching the Python implementation).
         if z isa AbstractVector
             dsigma_p = [exp(xs.differential_splines[key_p](log_E, zi)) / energy for zi in z]
             dsigma_n = [exp(xs.differential_splines[key_n](log_E, zi)) / energy for zi in z]
