@@ -73,15 +73,17 @@ function get_proposal_propagator(prop::SlabPropagator, particle_type::ParticleTy
 end
 
 """
-    propagate_charged_lepton!(propagator::SlabPropagator, particle, track)
+    propagate_charged_lepton!(propagator::SlabPropagator, particle, track; rng=Random.default_rng())
 
 Propagate a charged lepton through a slab body using PROPOSAL.jl.
-Iterates over layers like the Python implementation.
+Iterates over layers like the Python implementation. `rng` draws the decay, if the
+lepton decays.
 """
 function propagate_charged_lepton!(
     propagator::SlabPropagator,
     particle,
-    track::AbstractSlabTrack
+    track::AbstractSlabTrack;
+    rng::AbstractRNG=Random.default_rng()
 )
     # Skip if losses are disabled or particle is electron
     abs_id = abs(Int(particle.id))
@@ -107,7 +109,7 @@ function propagate_charged_lepton!(
         return nothing
     end
 
-    _propagate_slab_with_proposal!(propagator, particle, track)
+    _propagate_slab_with_proposal!(propagator, particle, track, rng)
 
     return nothing
 end
@@ -123,7 +125,8 @@ segfaults from particles landing on sector boundaries.
 function _propagate_slab_with_proposal!(
     propagator::SlabPropagator,
     particle,
-    track
+    track,
+    rng::AbstractRNG
 )
     body = propagator.body
     boundaries = layer_boundaries(body)
@@ -189,7 +192,7 @@ function _propagate_slab_with_proposal!(
         # Check for decay
         if Base.invokelatest(PROPOSAL_FN[:has_decay], secondaries)
             particle.decay_position = particle.position
-            decay!(particle)
+            decay!(particle; rng=rng)
             return nothing
         end
 

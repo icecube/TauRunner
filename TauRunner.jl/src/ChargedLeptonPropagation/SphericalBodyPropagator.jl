@@ -76,7 +76,7 @@ function get_proposal_propagator(prop::SphericalBodyPropagator, particle_type::P
 end
 
 """
-    propagate_charged_lepton!(propagator::SphericalBodyPropagator, particle, track)
+    propagate_charged_lepton!(propagator::SphericalBodyPropagator, particle, track; rng=Random.default_rng())
 
 Propagate a charged lepton through a spherical body using PROPOSAL.jl.
 
@@ -84,13 +84,15 @@ Propagate a charged lepton through a spherical body using PROPOSAL.jl.
 - `propagator`: SphericalBodyPropagator instance
 - `particle`: TauRunner Particle to propagate (modified in place)
 - `track`: Track geometry (Chord, Radial, etc.)
+- `rng`: Random number generator for the decay, if the lepton decays
 
 Updates the particle's position, energy, and handles decay if applicable.
 """
 function propagate_charged_lepton!(
     propagator::SphericalBodyPropagator,
     particle,
-    track::AbstractSphericalTrack
+    track::AbstractSphericalTrack;
+    rng::AbstractRNG=Random.default_rng()
 )
     # Skip if losses are disabled or particle is electron (immediately absorbed)
     abs_id = abs(Int(particle.id))
@@ -119,7 +121,7 @@ function propagate_charged_lepton!(
         return nothing
     end
 
-    _propagate_with_proposal!(propagator, particle, track, remaining_dist_cm)
+    _propagate_with_proposal!(propagator, particle, track, remaining_dist_cm, rng)
 
     return nothing
 end
@@ -131,7 +133,8 @@ function _propagate_with_proposal!(
     propagator::SphericalBodyPropagator,
     particle,
     track,
-    max_distance_cm::Float64
+    max_distance_cm::Float64,
+    rng::AbstractRNG
 )
     pp = get_proposal_propagator(propagator, particle.id)
 
@@ -201,7 +204,7 @@ function _propagate_with_proposal!(
     # Check if PROPOSAL decayed the particle during this propagation
     if Base.invokelatest(PROPOSAL_FN[:has_decay], secondaries)
         particle.decay_position = particle.position
-        decay!(particle)
+        decay!(particle; rng=rng)
     end
 
     return nothing

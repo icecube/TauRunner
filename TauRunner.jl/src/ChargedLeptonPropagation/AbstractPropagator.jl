@@ -10,12 +10,12 @@ This defines the interface that concrete propagators (using PROPOSAL.jl) must im
 Abstract type for charged lepton propagators.
 
 Concrete subtypes must implement:
-- `propagate_charged_lepton!(propagator, particle, track)`
+- `propagate_charged_lepton!(propagator, particle, track; rng)`
 """
 abstract type ChargedLeptonPropagator <: AbstractChargedLeptonPropagator end
 
 """
-    propagate_charged_lepton!(propagator, particle, track)
+    propagate_charged_lepton!(propagator, particle, track; rng=Random.default_rng())
 
 Propagate a charged lepton through matter, updating its energy and position.
 
@@ -23,6 +23,8 @@ Propagate a charged lepton through matter, updating its energy and position.
 - `propagator`: A ChargedLeptonPropagator instance
 - `particle`: The particle to propagate (modified in place)
 - `track`: The track geometry
+- `rng`: Random number generator for the decay; pass the event's generator
+  for reproducible runs
 
 This function should:
 1. Propagate the particle from its current position toward the exit

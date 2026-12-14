@@ -107,7 +107,7 @@ function propagate!(
 
             # If CC interaction created a charged lepton, propagate it
             if interaction == :CC && particle.survived
-                propagate_charged_lepton!(clp, particle, track)
+                propagate_charged_lepton!(clp, particle, track; rng=rng)
             end
 
         else
